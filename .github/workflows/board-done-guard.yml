@@ -1,0 +1,194 @@
+name: Board Done Guard (Qdados Project #1)
+
+on:
+  schedule:
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: board-done-guard
+  cancel-in-progress: true
+
+jobs:
+  enforce-pr-before-done:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check secret token
+        env:
+          TOKEN: ${{ secrets.PROJECT_AUTOMATION_TOKEN }}
+        run: |
+          if [ -z "$TOKEN" ]; then
+            echo "::error::Secret PROJECT_AUTOMATION_TOKEN nao configurado. Crie um PAT (classic) com escopos 'project' e 'repo' nos Secrets da org Qdados ou do repo."
+            exit 1
+          fi
+
+      - name: Revert Done cards without linked PR
+        uses: actions/github-script@v7
+        with:
+          github-token: ${{ secrets.PROJECT_AUTOMATION_TOKEN }}
+          script: |
+            const PROJECT_ID = 'PVT_kwDOFbpIRM4Bud6p';
+            const STATUS_FIELD_ID = 'PVTSSF_lADOFbpIRM4Bud6pzhsiSXA';
+            const DONE_OPTION_ID = '98236657';
+            const IN_PROGRESS_OPTION_ID = '47fc9ee4';
+            const COMMENT_MARKER = '<!-- board-done-guard -->';
+
+            const LIST_ITEMS_QUERY = `
+              query($projectId: ID!, $cursor: String) {
+                node(id: $projectId) {
+                  ... on ProjectV2 {
+                    items(first: 100, after: $cursor) {
+                      pageInfo {
+                        hasNextPage
+                        endCursor
+                      }
+                      nodes {
+                        id
+                        fieldValueByName(name: "Status") {
+                          ... on ProjectV2ItemFieldSingleSelectValue {
+                            name
+                            optionId
+                          }
+                        }
+                        content {
+                          __typename
+                          ... on Issue {
+                            id
+                            number
+                            title
+                            repository {
+                              name
+                              owner { login }
+                            }
+                            closedByPullRequestsReferences(first: 1) {
+                              totalCount
+                            }
+                            timelineItems(last: 20, itemTypes: [CONNECTED_EVENT, CROSS_REFERENCED_EVENT]) {
+                              nodes {
+                                __typename
+                                ... on ConnectedEvent {
+                                  subject { __typename }
+                                }
+                                ... on CrossReferencedEvent {
+                                  source { __typename }
+                                }
+                              }
+                            }
+                            comments(last: 1) {
+                              nodes {
+                                body
+                              }
+                            }
+                          }
+                          ... on DraftIssue {
+                            title
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            `;
+
+            const UPDATE_STATUS_MUTATION = `
+              mutation($projectId: ID!, $itemId: ID!, $fieldId: ID!, $optionId: String!) {
+                updateProjectV2ItemFieldValue(
+                  input: {
+                    projectId: $projectId
+                    itemId: $itemId
+                    fieldId: $fieldId
+                    value: { singleSelectOptionId: $optionId }
+                  }
+                ) {
+                  projectV2Item { id }
+                }
+              }
+            `;
+
+            const ADD_COMMENT_MUTATION = `
+              mutation($subjectId: ID!, $body: String!) {
+                addComment(input: { subjectId: $subjectId, body: $body }) {
+                  commentEdge { node { id } }
+                }
+              }
+            `;
+
+            let cursor = null;
+            let hasNextPage = true;
+            let checkedDone = 0;
+            let reverted = 0;
+
+            while (hasNextPage) {
+              const res = await github.graphql(LIST_ITEMS_QUERY, {
+                projectId: PROJECT_ID,
+                cursor,
+              });
+
+              const items = res?.node?.items;
+              if (!items) {
+                core.setFailed('Nao foi possivel ler os itens do Project #1.');
+                return;
+              }
+
+              for (const item of items.nodes || []) {
+                const status = item.fieldValueByName;
+                if (!status || status.optionId !== DONE_OPTION_ID) continue;
+
+                const content = item.content;
+                if (!content || content.__typename === 'PullRequest') continue;
+
+                checkedDone += 1;
+
+                if (content.__typename === 'DraftIssue') {
+                  await github.graphql(UPDATE_STATUS_MUTATION, {
+                    projectId: PROJECT_ID,
+                    itemId: item.id,
+                    fieldId: STATUS_FIELD_ID,
+                    optionId: IN_PROGRESS_OPTION_ID,
+                  });
+                  reverted += 1;
+                  core.info(`Revertido DraftIssue "${content.title}" para In progress (sem PR vinculado).`);
+                  continue;
+                }
+
+                if (content.__typename !== 'Issue') continue;
+
+                const closedByPrs = content.closedByPullRequestsReferences?.totalCount || 0;
+                const timelineNodes = content.timelineItems?.nodes || [];
+                const hasTimelinePr = timelineNodes.some(
+                  (n) =>
+                    (n.__typename === 'ConnectedEvent' && n.subject?.__typename === 'PullRequest') ||
+                    (n.__typename === 'CrossReferencedEvent' && n.source?.__typename === 'PullRequest')
+                );
+
+                if (closedByPrs > 0 || hasTimelinePr) {
+                  core.info(`OK: ${content.repository.owner.login}/${content.repository.name}#${content.number} possui PR vinculado.`);
+                  continue;
+                }
+
+                await github.graphql(UPDATE_STATUS_MUTATION, {
+                  projectId: PROJECT_ID,
+                  itemId: item.id,
+                  fieldId: STATUS_FIELD_ID,
+                  optionId: IN_PROGRESS_OPTION_ID,
+                });
+                reverted += 1;
+
+                const lastComment = content.comments?.nodes?.[0]?.body || '';
+                if (!lastComment.includes(COMMENT_MARKER)) {
+                  const body = `${COMMENT_MARKER}\n⚠️ Este card foi movido de volta para **In progress** porque não há nenhum Pull Request vinculado à issue #${content.number}.\n\nVincule um PR (por exemplo, usando \`Closes #${content.number}\` na descrição do PR ou pela seção **Development**) antes de mover para **Done**.`;
+                  await github.graphql(ADD_COMMENT_MUTATION, {
+                    subjectId: content.id,
+                    body,
+                  });
+                }
+
+                core.info(`Revertido ${content.repository.owner.login}/${content.repository.name}#${content.number} para In progress (sem PR vinculado).`);
+              }
+
+              hasNextPage = items.pageInfo.hasNextPage;
+              cursor = items.pageInfo.endCursor;
+            }
+
+            core.info(`Concluido: ${checkedDone} card(s) em Done verificado(s), ${reverted} revertido(s).`);

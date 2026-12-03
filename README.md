@@ -65,3 +65,23 @@ cd qskills
 ```
 
 > Depois de instalar, rode `/skills reload` no Antigravity CLI (ou abra uma nova conversa). Para usar `/qissue`, autentique o GitHub CLI com `gh auth login`.
+
+---
+
+## Regras de Contribuição (Qdados)
+
+Todos os repositórios da organização **Qdados** seguem o fluxo obrigatório **Issue → Branch → Pull Request**:
+
+1. **Nunca abrir PR sem issue vinculada:** toda entrega precisa ter uma issue aberta antes (use `/qissue`) e referenciada no corpo do PR com `Closes #<num>`.
+2. **Nunca dar push direto na `main`:** trabalhe sempre em uma branch dedicada e abra um Pull Request.
+3. **Aprovação e merge manuais:** agentes de IA podem commitar, dar `git push` na branch e abrir/atualizar o PR, mas **nunca** aprovar ou dar merge automaticamente.
+4. **Padrão oficial de título de PR:** `<tipo>: <descrição curta> (#<num>)`
+
+| Tipo | Quando usar | Exemplo |
+| :--- | :--- | :--- |
+| **`feat:`** | Funcionalidade nova ou melhoria de sistema/dashboard | `feat: adicionar botão de export Excel (#12)` |
+| **`auto:`** | Automação, script, integração ou workflow | `auto: bloquear Done sem PR vinculado (#4)` |
+| **`fix:`** | Correção de bug ou erro | `fix: corrigir filtro de data no relatório (#7)` |
+| **`docs:`** | Documentação, `README`, templates e guias | `docs: documentar regras de contribuição (#5)` |
+| **`refactor:`** | Reorganização interna de código sem mudar comportamento | `refactor: separar serviço de leitura Excel (#9)` |
+| **`config:`** | Configurações, dependências e ajustes de ambiente/repo | `config: configurar ESLint e strict mode (#11)` |

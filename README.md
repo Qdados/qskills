@@ -1,36 +1,65 @@
-# Qcreate-issue (`/qissue`)
+# Qdados Skills — Starter Pack
 
-Skill da **Qdados** para transformar pedidos e demandas de negócio em especificações técnicas **IA → IA** e publicar diretamente como GitHub Issues via `gh`.
+Starter pack oficial de skills de IA da **Qdados**, reunindo nossas **skills próprias** (versionadas neste repositório em `skills/`) e o catálogo de **skills externas** instaladas via `npx`.
 
-## O que a skill faz
+---
 
-- Coleta e valida os dados obrigatórios antes de criar a demanda (sempre pergunta o que faltar):
-  - **Solicitante** (nome completo e e-mail)
-  - **Setor**
-  - **Formato da entrega** (`Sistema`, `Automação` ou `Dashboard`)
-  - **Contexto, objetivo e regras críticas**
-  - **Repositório destino** (padrão na org `Qdados`)
-- Gera uma especificação técnica determinística de **IA para IA**, com requisitos funcionais, entradas/saídas, fora de escopo, **tantos critérios de aceite testáveis quantos forem necessários**, **roteiro de testes e validação** (unitário, regressão para novas features, validação no browser e usabilidade) e fechamento com **revisão adversarial**.
-- Publica diretamente no GitHub via `gh issue create`, criando/aplicando a label correspondente ao formato (`sistema`, `automacao` ou `dashboard`).
-
-## Instalação
-
-Via CLI de skills:
-
-```bash
-npx skills add https://github.com/Qdados/qissues --skill qissue
-```
-
-Ou manualmente no Antigravity (global): copie `skills/qissue/` para `~/.gemini/config/skills/qissue/`.
-
-## Uso
-
-No Antigravity CLI, rode `/skills reload` (ou abra uma nova conversa) e acione com:
+## Estrutura do Repositório
 
 ```text
-/qissue <descrição da demanda>
+qskills/
+├── README.md                          # Catálogo completo (próprias + externas) e guia de instalação
+├── skills/                            # Skills próprias da Qdados (descobertas via `npx skills add`)
+│   └── qissue/                        # /qissue (Qcreate-issue)
+│       ├── SKILL.md
+│       └── references/
+│           └── issue-template.md
+└── scripts/
+    └── install-starter-pack.ps1       # Instala todas as skills do Starter Pack (Windows)
 ```
 
-### Pré-requisito
+---
 
-GitHub CLI (`gh`) autenticado (`gh auth login`).
+## 1. Skills Próprias (`skills/`)
+
+| Skill | Comando | O que faz | Instalação (`npx`) |
+| :--- | :--- | :--- | :--- |
+| **Qcreate-issue** | `/qissue` | Transforma demandas em especificações técnicas IA → IA (`Sistema`, `Automação` ou `Dashboard`), inclui roteiro de testes (unitário, regressão, browser, usabilidade) e revisão adversarial, e publica direto como GitHub Issue via `gh` | `npx skills add https://github.com/Qdados/qskills --skill qissue` |
+
+### Como adicionar uma nova skill própria
+1. Crie a pasta `skills/<nome-da-skill>/` com um `SKILL.md` (frontmatter com `name` em minúsculas e `description` clara) e, se precisar, `references/` ou `scripts/`.
+2. Adicione a skill na tabela acima e na lista de `scripts/install-starter-pack.ps1`.
+
+---
+
+## 2. Skills Externas (`npx`)
+
+| Skill | Origem | Para que usamos | Instalação (`npx`) |
+| :--- | :--- | :--- | :--- |
+| **brainstorming** | `obra/superpowers` | Alinhar escopo, abordagem e design antes de construir algo novo | `npx skills add https://github.com/obra/superpowers --skill brainstorming` |
+| **find-skills** | `vercel-labs/skills` | Descobrir e instalar novas skills sob demanda | `npx skills add https://github.com/vercel-labs/skills --skill find-skills` |
+
+---
+
+## Instalação Rápida (Starter Pack completo)
+
+### Opção 1 — Copiar e colar no terminal
+
+```powershell
+# Skills próprias (Qdados)
+npx skills add https://github.com/Qdados/qskills --skill qissue
+
+# Skills externas
+npx skills add https://github.com/obra/superpowers --skill brainstorming
+npx skills add https://github.com/vercel-labs/skills --skill find-skills
+```
+
+### Opção 2 — Script no Windows
+
+```powershell
+git clone https://github.com/Qdados/qskills.git
+cd qskills
+.\scripts\install-starter-pack.ps1
+```
+
+> Depois de instalar, rode `/skills reload` no Antigravity CLI (ou abra uma nova conversa). Para usar `/qissue`, autentique o GitHub CLI com `gh auth login`.

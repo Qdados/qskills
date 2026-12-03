@@ -37,6 +37,7 @@ Read [issue-template.md](./references/issue-template.md) and draft the issue fol
 - **Title:** short, descriptive, action-oriented (no redundant prefixes or fluff).
 - **AI-to-AI clarity:** write deterministically so another coding agent or developer can implement without guessing — specify exact inputs, transformations/business rules, outputs, integrations, edge cases, and explicit out-of-scope items.
 - **Requirements & Acceptance Criteria:** enumerate all necessary functional requirements (`RF01`, `RF02`, ...) and write **as many objective, verifiable checklist criteria (`- [ ] ...`) as needed** (no fixed cap or minimum) to fully cover every requirement, rule, output, and edge case.
+- **Validation, Testing & Adversarial Review:** always include a concrete **Roteiro de Testes e Validação** tailored to the demand — covering **testes unitários**, **teste de regressão** (mandatory for new features or changes in existing systems), **validação no browser** (step-by-step script in a real browser whenever there is web UI/export/dashboard, or explicit `N/A` justification for headless scripts), and **teste de usabilidade** — and always close the issue with a **Revisão Adversarial** section listing specific edge cases, failure modes, and requirement cross-checks to actively try to break the implementation before sign-off.
 - **Professional emojis:** keep the restrained section-header emojis from the template only; avoid emoji clutter inside bullet text.
 - **Language:** match the demand language (Portuguese by default).
 

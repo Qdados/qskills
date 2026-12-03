@@ -10,7 +10,7 @@ Skill da **Qdados** para transformar pedidos e demandas de negócio em especific
   - **Formato da entrega** (`Sistema`, `Automação` ou `Dashboard`)
   - **Contexto, objetivo e regras críticas**
   - **Repositório destino** (padrão na org `Qdados`)
-- Gera uma especificação técnica determinística de **IA para IA**, com requisitos funcionais, entradas/saídas, fora de escopo e **tantos critérios de aceite testáveis quantos forem necessários**.
+- Gera uma especificação técnica determinística de **IA para IA**, com requisitos funcionais, entradas/saídas, fora de escopo, **tantos critérios de aceite testáveis quantos forem necessários**, **roteiro de testes e validação** (unitário, regressão para novas features, validação no browser e usabilidade) e fechamento com **revisão adversarial**.
 - Publica diretamente no GitHub via `gh issue create`, criando/aplicando a label correspondente ao formato (`sistema`, `automacao` ou `dashboard`).
 
 ## Instalação

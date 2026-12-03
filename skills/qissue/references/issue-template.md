@@ -38,6 +38,18 @@ Use subtle, professional emojis **only** on section headers:
 <!-- Incluir tantos critérios quantos forem necessários para cobrir todos os requisitos, regras de negócio, saídas e casos de borda -->
 - [ ] <Condição verificável + resultado esperado objetivo>
 - [ ] <...>
+
+## 🧪 Roteiro de Testes e Validação
+- **Testes unitários:** <casos obrigatórios cobrindo regras de negócio, cálculos, transformações, validações e casos de borda>
+- **Teste de regressão:** <fluxos e funcionalidades existentes que devem ser retestados para garantir zero quebra — obrigatório para novas features ou alterações em sistemas existentes>
+- **Validação no browser:** <roteiro passo a passo no navegador real: tela/rota, ações do usuário, verificação visual/download e ausência de erros no console/network — informar `N/A` com justificativa apenas se não houver interface web>
+- **Teste de usabilidade:** <verificação de clareza do fluxo, feedbacks de carregamento/sucesso/erro, consistência visual sem redundâncias e facilidade de uso para o usuário final>
+
+## 🛡️ Revisão Adversarial (Fechamento)
+<!-- Executar por último tentando ativamente quebrar a entrega antes de marcar como concluída -->
+- [ ] <Cenário adverso específico da demanda: entradas vazias, malformadas, fora do padrão ou volume extremo>
+- [ ] <Checagem de segurança, permissões, tratamento de falhas e efeitos colaterais em fluxos existentes>
+- [ ] <Auditoria final ponto a ponto contra todos os `RF*` e critérios de aceite, sem desvios de escopo>
 ```
 
 ## AI-to-AI Quality Guidelines
@@ -50,3 +62,4 @@ Write every section so another AI agent can execute directly from the issue:
    - **Automação:** gatilho (manual, agendado/cron, webhook), origem/destino dos dados, idempotência, logs e comportamento em falha.
    - **Dashboard:** métricas/KPIs com fórmula exata, granularidade temporal, filtros (dropdowns), fonte de atualização e periodicidade.
 3. **Testable acceptance criteria (no fixed count):** include **as many criteria as necessary** so every functional requirement, business rule, output format, and failure/edge case has at least one objective pass/fail check (e.g., *"Ao clicar em Exportar, gera arquivo `.xlsx` com abas `X` e `Y` contendo os valores finais sem fórmulas quebradas"*).
+4. **Concrete test plan & adversarial closure:** never leave generic boilerplate in `Roteiro de Testes e Validação` or `Revisão Adversarial` — list the exact unit test targets, existing regression flows, browser steps, usability checks, and adversarial break scenarios specific to the demand.

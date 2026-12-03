@@ -38,6 +38,7 @@ qskills/
 | :--- | :--- | :--- | :--- |
 | **brainstorming** | `obra/superpowers` | Alinhar escopo, abordagem e design antes de construir algo novo | `npx skills add https://github.com/obra/superpowers --skill brainstorming` |
 | **find-skills** | `vercel-labs/skills` | Descobrir e instalar novas skills sob demanda | `npx skills add https://github.com/vercel-labs/skills --skill find-skills` |
+| **ui-taste** / **ios-design** | `uizze.sh` | Melhorar qualidade visual, UI/UX web e iOS sem UI slop | `npx skills add https://uizze.sh/` |
 
 ---
 
@@ -52,6 +53,7 @@ npx skills add https://github.com/Qdados/qskills --skill qissue
 # Skills externas
 npx skills add https://github.com/obra/superpowers --skill brainstorming
 npx skills add https://github.com/vercel-labs/skills --skill find-skills
+npx skills add https://uizze.sh/
 ```
 
 ### Opção 2 — Script no Windows

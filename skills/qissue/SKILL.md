@@ -35,10 +35,14 @@ Inspect the user's prompt, referenced files, or conversation context and check a
 Read [issue-template.md](./references/issue-template.md) and draft the issue following these rules:
 
 - **Title:** short, descriptive, action-oriented (no redundant prefixes or fluff).
-- **Sub-issues (when breaking a parent issue into sub-issues):**
+- **Sub-issues & Dependency Mapping:**
+  - Always evaluate whether a demand should be split into sub-issues — **mandatory whenever size is `G` or `GG`**.
   - Never include redundant words like `Sub-issue` or `Subtask` in the title (the `x/y` counter already indicates it is a sub-issue).
   - Always use the exact prefix format `[#<parent> - <n>/<total>] <short action-oriented title>` (e.g., `[#1 - 1/5] Provisionar repositório...`).
   - Always link sub-issues natively to the parent issue via GitHub's Sub-issues API (`POST /repos/<owner>/<repo>/issues/<parent>/sub_issues`).
+  - **Explicit dependencies & parallelization (mandatory for every split):**
+    - In the **parent issue**, include a **Mapa de Dependências e Paralelismo** table (with columns `Card`, `Size`, `Depende de`, `Pode rodar em paralelo com`) so multiple developers immediately see what can start now, what can run in parallel, and what is blocked.
+    - In every **sub-issue**, state explicitly in `Metadados` both **`Depende de:`** (`Nenhuma — liberado para iniciar` or `#N`) and **`Paralelo com:`** / **`Libera:`** (`#M`...), and register native GitHub `blocked_by` relationships (`POST /repos/<owner>/<repo>/issues/<n>/dependencies/blocked_by`) whenever a card is blocked by another issue.
 - **AI-to-AI clarity:** write deterministically so another coding agent or developer can implement without guessing — specify exact inputs, transformations/business rules, outputs, integrations, edge cases, and explicit out-of-scope items.
 - **Requirements & Acceptance Criteria:** enumerate all necessary functional requirements (`RF01`, `RF02`, ...) and write **as many objective, verifiable checklist criteria (`- [ ] ...`) as needed** (no fixed cap or minimum) to fully cover every requirement, rule, output, and edge case.
 - **Validation, Testing & Adversarial Review:** always include a concrete **Roteiro de Testes e Validação** tailored to the demand — covering **testes unitários**, **teste de regressão** (mandatory for new features or changes in existing systems), **validação no browser** (step-by-step script in a real browser whenever there is web UI/export/dashboard, or explicit `N/A` justification for headless scripts), and **teste de usabilidade** — and always close the issue with a **Revisão Adversarial** section listing specific edge cases, failure modes, and requirement cross-checks to actively try to break the implementation before sign-off.

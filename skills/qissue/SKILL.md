@@ -35,6 +35,10 @@ Inspect the user's prompt, referenced files, or conversation context and check a
 Read [issue-template.md](./references/issue-template.md) and draft the issue following these rules:
 
 - **Title:** short, descriptive, action-oriented (no redundant prefixes or fluff).
+- **Sub-issues (when breaking a parent issue into sub-issues):**
+  - Never include redundant words like `Sub-issue` or `Subtask` in the title (the `x/y` counter already indicates it is a sub-issue).
+  - Always use the exact prefix format `[#<parent> - <n>/<total>] <short action-oriented title>` (e.g., `[#1 - 1/5] Provisionar repositório...`).
+  - Always link sub-issues natively to the parent issue via GitHub's Sub-issues API (`POST /repos/<owner>/<repo>/issues/<parent>/sub_issues`).
 - **AI-to-AI clarity:** write deterministically so another coding agent or developer can implement without guessing — specify exact inputs, transformations/business rules, outputs, integrations, edge cases, and explicit out-of-scope items.
 - **Requirements & Acceptance Criteria:** enumerate all necessary functional requirements (`RF01`, `RF02`, ...) and write **as many objective, verifiable checklist criteria (`- [ ] ...`) as needed** (no fixed cap or minimum) to fully cover every requirement, rule, output, and edge case.
 - **Validation, Testing & Adversarial Review:** always include a concrete **Roteiro de Testes e Validação** tailored to the demand — covering **testes unitários**, **teste de regressão** (mandatory for new features or changes in existing systems), **validação no browser** (step-by-step script in a real browser whenever there is web UI/export/dashboard, or explicit `N/A` justification for headless scripts), and **teste de usabilidade** — and always close the issue with a **Revisão Adversarial** section listing specific edge cases, failure modes, and requirement cross-checks to actively try to break the implementation before sign-off.
@@ -51,19 +55,25 @@ Once all required information is present, publish immediately without asking for
    ```
    If not authenticated, stop, tell the user to run `gh auth login`, and provide the drafted issue markdown so no work is lost.
 
-2. **Ensure delivery-format label exists** (map `Sistema` -> `sistema`, `Automação` -> `automacao`, `Dashboard` -> `dashboard`, using colors from [issue-template.md](./references/issue-template.md)):
+2. **Categorize and ensure all required labels exist** — the AI must ALWAYS automatically categorize every card on creation (without asking), applying all three tag dimensions:
+   - **Delivery format label** (`Sistema` -> `sistema`, `Automação` -> `automacao`, `Dashboard` -> `dashboard`), **and**
+   - **Category/type label(s)** aligned with `Qdados` official types (`feat`, `auto`, `fix`, `docs`, `refactor`, `config`), plus `epic` when the card is a parent issue grouping sub-issues, **and**
+   - **Size label** (`PP`, `P`, `M`, `G`, or `GG` — just the letter, never prefixed with `size:` — following the T-shirt sizing scale in [issue-template.md](./references/issue-template.md); `GG` signals an epic that should be split into sub-issues).
+   Create any missing label in the target repo using the standard colors from [issue-template.md](./references/issue-template.md):
    ```powershell
    gh label create "<label>" --repo "<owner/repo>" --color "<hex>" --description "<desc>" --force
    ```
    If label creation fails due to permissions, continue publishing without blocking.
 
-3. **Write UTF-8 body file and create the issue** (always use `--body-file` on Windows so multiline markdown and Portuguese accents never break):
+3. **Write UTF-8 body file and create the issue** (always use `--body-file` on Windows so multiline markdown and Portuguese accents never break, passing one `--label` per tag):
    ```powershell
    $tmp = Join-Path $env:TEMP ("gh-issue-" + [guid]::NewGuid().ToString("N") + ".md")
    [System.IO.File]::WriteAllText($tmp, $body, [System.Text.UTF8Encoding]::new($false))
-   gh issue create --repo "<owner/repo>" --title "<title>" --body-file $tmp --label "<label>"
+   gh issue create --repo "<owner/repo>" --title "<title>" --body-file $tmp --label "<delivery-label>" --label "<type-label>" --label "<PP|P|M|G|GG>"
    Remove-Item $tmp -Force -ErrorAction SilentlyContinue
    ```
+
+4. **Sync Project #1 `Size` field (org `Qdados`):** whenever the issue belongs to `Qdados` and is added to **Project #1 (`Dados e Automação`)**, also set the project's **`Size`** field (`PP`, `P`, `M`, `G`, or `GG`) to match the size label.
 
 ## Step 4: Verify & Report
 

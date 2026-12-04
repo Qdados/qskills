@@ -1,12 +1,36 @@
 # Issue Template & Authoring Reference
 
-## Standard Delivery Labels
+## Standard Labels
+
+### Delivery Format Labels (1 required per issue)
 
 | Formato da entrega | Label | Hex Color | Description |
 | :--- | :--- | :--- | :--- |
 | `Sistema` | `sistema` | `1D76DB` | Demanda de sistema ou aplicação web/interna |
 | `Automação` | `automacao` | `0E8A16` | Demanda de automação de processo, script ou integração |
 | `Dashboard` | `dashboard` | `5319E7` | Demanda de painel analítico ou relatório visual |
+
+### Category / Type Labels (auto-categorized by AI on creation)
+
+| Categoria | Label | Hex Color | Description |
+| :--- | :--- | :--- | :--- |
+| Nova funcionalidade | `feat` | `0075CA` | Nova funcionalidade ou entrega de produto |
+| Automação / Sync / Cron | `auto` | `0E8A16` | Automação, pipeline de sincronização ou job agendado |
+| Correção de bug | `fix` | `D73A4A` | Correção de erro ou comportamento inesperado |
+| Documentação | `docs` | `0052CC` | Documentação, README, templates ou guias |
+| Refatoração / Migração | `refactor` | `FBCA04` | Refatoração técnica ou migração de arquitetura |
+| Infra / Config / Setup | `config` | `BFDADC` | Configuração, infraestrutura, CI/CD, auth ou setup |
+| Issue Pai (agrupadora) | `epic` | `3E4B9E` | Issue principal que agrupa sub-issues |
+
+### Size Labels & Project Field (`PP` – `GG`, 1 required per issue — use only the letter, never `size:`)
+
+| Size | Label | Hex Color | Duração / Critério |
+| :--- | :--- | :--- | :--- |
+| `PP` | `PP` | `2EA44F` | Algumas horas (até meio dia) — ajuste pontual, config rápida, doc, bug simples |
+| `P` | `P` | `1D76DB` | 1 dia útil — feature pequena isolada, endpoint simples, setup inicial |
+| `M` | `M` | `FBCA04` | 2 a 3 dias úteis — feature completa (back + front + testes), integração média |
+| `G` | `G` | `D93F0B` | 4 a 5 dias úteis (~1 semana) — módulo complexo, migração 1:1 com múltiplas telas/APIs |
+| `GG` | `GG` | `B60205` | > 1 semana (6+ dias) — épico / entrega grande (sinal para quebrar em sub-issues) |
 
 ## Issue Markdown Template
 
